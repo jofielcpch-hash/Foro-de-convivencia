@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Foro Convivencia — Demo local</title>
+<style>
+:root{
+  --blue:#1877f2; --bg:#f0f2f5; --card:#fff; --muted:#6b7280;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:#111}
+header{background:var(--blue);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:700}
+.menu-btn{background:transparent;border:none;color:white;font-size:22px;cursor:pointer}
+.container{transition:transform .25s ease;padding:18px;max-width:1100px;margin:0 auto}
+.sidebar{position:fixed;top:0;left:0;height:100vh;width:260px;background:#fff;border-right:1px solid #eee;padding-top:64px;transform:translateX(-100%);transition:transform .25s ease;z-index:60}
+.sidebar.open{transform:translateX(0)}
+.sidebar ul{list-style:none;padding:0;margin:0}
+.sidebar li{padding:12px 18px;cursor:pointer;border-bottom:1px solid #f3f4f6}
+.sidebar li:hover{background:#f9fafb}
+.views{max-width:980px;margin:18px auto}
+.centerBox{max-width:720px;margin:20px auto}
+.card{background:var(--card);padding:14px;border-radius:10px;margin-bottom:14px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+.hidden{display:none}
+input,textarea,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ee;margin:8px 0;font-size:14px}
+textarea{min-height:80px;resize:vertical}
+.row{display:flex;gap:10px}
+.btn{padding:8px 12px;border-radius:8px;border:none;cursor:pointer}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.ghost{background:transparent;border:1px solid #d1d5db}
+.small{font-size:13px}
+.muted{color:var(--muted)}
+.post-box{display:flex;gap:12px;align-items:flex-start}
+.avatar{width:48px;height:48px;border-radius:10px;background:#eef6ff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:700}
+.post{padding:12px;border-radius:10px;background:#fff;margin-bottom:12px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+.meta{display:flex;gap:12px;align-items:center}
+.author{font-weight:700;color:var(--blue)}
+.ts{color:var(--muted);font-size:13px}
+.replyBox{margin-left:58px;margin-top:8px}
+.reply{background:#fafafa;padding:8px;border-radius:8px;margin-bottom:8px}
+.small-muted{color:var(--muted);font-size:13px}
+.footer{max-width:980px;margin:18px auto;color:var(--muted);font-size:13px;padding:0 18px}
+label.inline{display:block;margin-top:6px;font-size:13px}
+select[multiple]{height:110px}
+.bad{color:#b91c1c}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:12px">
+    <button class="menu-btn" id="menuBtn">☰</button>
+    <div class="brand">Foro de Convivencia Escolar</div>
+  </div>
+  <div id="hdrRight" class="small muted"></div>
+</header>
+
+<div class="sidebar" id="sidebar">
+  <ul>
+    <li data-section="foro">Foro</li>
+    <li data-section="debates">Debates</li>
+    <li data-section="consejos">Consejos</li>
+    <li data-section="normas">Normas</li>
+    <li data-section="denuncias">Denuncias</li>
+    <li data-section="perfil">Perfil</li>
+    <li id="logoutMenu">Cerrar sesión</li>
+  </ul>
+</div>
+
+<div class="container" id="mainContainer">
+  <div class="views">
+
+    <!-- LOGIN -->
+    <section id="viewLogin" class="centerBox card">
+      <h2>Iniciar sesión</h2>
+      <input id="loginEmail" type="email" placeholder="Correo institucional">
+      <input id="loginPass" type="password" placeholder="Contraseña">
+      <div class="row" style="margin-top:6px">
+        <button class="btn primary" id="btnLogin">Entrar</button>
+        <button class="btn ghost" id="showRegister">Registrarse</button>
+      </div>
+      <p class="small-muted">Estudiantes: <code>@alumnos.innovaschools.edu.pe</code> — Profesores: <code>@innovaschools.edu.pe</code></p>
+      <p id="loginMsg" class="small muted"></p>
+    </section>
+
+    <!-- REGISTER -->
+    <section id="viewRegister" class="centerBox card hidden">
+      <h2>Crear cuenta</h2>
+      <input id="regName" type="text" placeholder="Nombre completo">
+      <input id="regEmail" type="email" placeholder="Correo institucional (ej: pepe@alumnos.innovaschools.edu.pe)">
+      <input id="regPass" type="password" placeholder="Contraseña (mín. 6)">
+      <input id="regYear" type="number" placeholder="Año de nacimiento (ej: 2008)">
+
+      <!-- student fields -->
+      <div id="studentFields">
+        <label class="label small-muted">Grado (solo 9,10,11)</label>
+        <select id="regGrade">
+          <option value="">Selecciona grado</option>
+          <option>9</option><option>10</option><option>11</option>
+        </select>
+        <label class="label small-muted">Sección</label>
+        <select id="regSection">
+          <option value="">Selecciona sección</option>
+          <option>A</option><option>B</option><option>C</option><option>D</option>
+        </select>
+        <label>Cursos favoritos:</label>
+  <div id="regCourses">
+    <label><input type="checkbox" value="Educación Física"> Educación Física</label><br>
+    <label><input type="checkbox" value="Inglés"> Inglés</label><br>
+    <label><input type="checkbox" value="Matemáticas"> Matemáticas</label><br>
+    <label><input type="checkbox" value="Ciencias"> Ciencias</label><br>
+    <label><input type="checkbox" value="DPSC"> DPSC</label><br>
+    <label><input type="checkbox" value="Arte"> Arte</label><br>
+    <label><input type="checkbox" value="Tutoría"> Tutoría</label>
+  </div>
+      <!-- professor fields (visible only if professor email detected) -->
+      <div id="profFields" class="hidden">
+        <p class="small-muted">Eres profesor: indica el grado y sección donde eres tutor (si aplica)</p>
+        <select id="profTutorGrade">
+          <option value="">Grado que tutoreas (opcional)</option>
+          <option>9</option><option>10</option><option>11</option>
+        </select>
+        <select id="profTutorSection">
+          <option value="">Sección que tutoreas (opcional)</option>
+          <option>A</option><option>B</option><option>C</option><option>D</option>
+        </select>
+      </div>
+
+      <div class="row" style="margin-top:8px">
+        <button class="btn primary" id="btnRegister">Crear cuenta</button>
+        <button class="btn ghost" id="showLogin">Volver</button>
+      </div>
+      <p id="regMsg" class="small muted"></p>
+    </section>
+
+    <!-- APP AREA -->
+    <section id="appArea" class="hidden">
+
+      <!-- FORO -->
+      <div id="section-foro" class="card section">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3>Foro (solo estudiantes 9-11 y profesores)</h3>
+          <div class="small-muted">Publicaciones y respuestas. Respeto y filtro automático.</div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="post-box">
+            <div class="avatar" id="topAvatar">U</div>
+            <div style="flex:1">
+              <input id="postTitle" placeholder="Título (breve)"/>
+              <textarea id="postContent" placeholder="Contenido..."></textarea>
+              <div class="row">
+                <select id="postGrade"><option value="">Grado (opcional)</option></select>
+                <select id="postSection"><option value="">Sección (opcional)</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+                <button class="btn primary" id="btnCreatePost">Publicar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="feedList" style="margin-top:14px"></div>
+      </div>
+
+      <!-- DEBATES -->
+      <div id="section-debates" class="card section hidden">
+        <h3>Debates</h3>
+        <div class="card">
+          <input id="debateTitle" placeholder="Título del tema">
+          <textarea id="debateBody" placeholder="Descripción / pregunta"></textarea>
+          <div class="row"><button class="btn primary" id="btnCreateDebate">Crear tema</button></div>
+        </div>
+        <div id="debateList"></div>
+      </div>
+
+      <!-- CONSEJOS -->
+      <div id="section-consejos" class="card section hidden">
+        <h3>Consejos para el día a día</h3>
+        <ul>
+          <li>Organiza tu tiempo y materiales.</li>
+          <li>Pide ayuda cuando lo necesites.</li>
+          <li>Respeta a tus compañeros y profesores.</li>
+        </ul>
+      </div>
+
+      <!-- NORMAS -->
+      <div id="section-normas" class="card section hidden">
+        <h3>Normas del colegio</h3>
+        <ul>
+          <li>No usar lenguaje ofensivo ni sexualizado.</li>
+          <li>No publicar datos personales de otros.</li>
+          <li>Reporta cualquier situación a tu tutor o profesor.</li>
+        </ul>
+      </div>
+
+      <!-- DENUNCIAS -->
+      <div id="section-denuncias" class="card section hidden">
+        <h3>Denuncias</h3>
+        <div id="denForm" class="card">
+          <label class="label small-muted">¿A quién denuncias? (nombre, si lo conoces)</label>
+          <input id="denTarget" placeholder="Nombre del denunciado (opcional)">
+          <label class="label small-muted">Tipo</label>
+          <select id="denType"><option value="comportamiento">Comportamiento en el colegio</option><option value="foro">Publicación en el foro</option><option value="otro">Otro</option></select>
+          <label class="label small-muted">Describe lo ocurrido</label>
+          <textarea id="denDetail" placeholder="Qué pasó, cuándo, dónde..."></textarea>
+          <button class="btn primary" id="btnSubmitDen">Enviar denuncia</button>
+        </div>
+
+        <div id="denList" class="card hidden">
+          <h4>Denuncias asignadas a mí (profesor tutor)</h4>
+          <div id="denAssigned"></div>
+        </div>
+      </div>
+
+      <!-- PERFIL -->
+      <div id="section-perfil" class="card section hidden">
+        <h3>Mi perfil</h3>
+        <div>
+          <p><strong id="profName"></strong></p>
+          <p id="profEmail" class="small-muted"></p>
+          <p>Año de nacimiento: <span id="profYear"></span></p>
+          <p>Grado: <span id="profGrade"></span> · Sección: <span id="profSection"></span></p>
+          <p>Cursos favoritos:</p><ul id="profCourses"></ul>
+        </div>
+        <div style="margin-top:10px"><button class="btn ghost" id="btnLogout">Cerrar sesión</button></div>
+      </div>
+
+    </section>
+
+  </div>
+</div>
+
+<footer class="footer">Demo local — datos en localStorage.</footer>
+
+<script>
+/* -------------------------
+   Keys & helpers
+   ------------------------- */
+const K_USERS = 'cc_users_v1';
+const K_POSTS = 'cc_posts_v1';
+const K_DEBATES = 'cc_debates_v1';
+const K_DENUNCIAS = 'cc_denuncias_v1';
+const K_SESSION = 'cc_session_v1';
+
+const el = id => document.getElementById(id);
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)||'null') }catch(e){return null} }
+function save(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+
+/* init storage */
+if(!load(K_USERS)) save(K_USERS, []);
+if(!load(K_POSTS)) save(K_POSTS, []);
+if(!load(K_DEBATES)) save(K_DEBATES, []);
+if(!load(K_DENUNCIAS)) save(K_DENUNCIAS, []);
+
+/* simple censor */
+const BAD = ["mierda","mrd","idiota","estupido","imbecil","puta","puto","concha","cabron","huevon","verga","pito"];
+function esc(s){ return String(s||'') }
+function censor(t){
+  let out = esc(t);
+  BAD.forEach(w=>{
+    const rx = new RegExp(w, 'gi');
+    out = out.replace(rx, '***');
+  });
+  return out;
+}
+
+/* UI wiring */
+const menuBtn = el('menuBtn'), sidebar = el('sidebar'), mainContainer = el('mainContainer');
+menuBtn.addEventListener('click', ()=> {
+  const open = sidebar.classList.toggle('open');
+  mainContainer.style.transform = open ? 'translateX(260px)' : 'translateX(0)';
+});
+sidebar.addEventListener('click', e=>{
+  const li = e.target.closest('li');
+  if(!li) return;
+  if(li.id === 'logoutMenu'){ doLogout(); return; }
+  const sec = li.dataset && li.dataset.section;
+  if(sec) showSection(sec);
+  sidebar.classList.remove('open'); mainContainer.style.transform='translateX(0)';
+});
+
+/* Auth UI toggles (register/login) */
+el('showRegister').addEventListener('click', ()=>{ hide(el('viewLogin')); show(el('viewRegister')); });
+el('showLogin').addEventListener('click', ()=>{ show(el('viewLogin')); hide(el('viewRegister')); });
+
+function show(e){ e.classList.remove('hidden') }
+function hide(e){ e.classList.add('hidden') }
+
+/* detect role by email */
+function roleByEmail(email){
+  if(!email) return null;
+  const e = email.toLowerCase().trim();
+  if(e.endsWith('@alumnos.innovaschools.edu.pe')) return 'estudiante';
+  if(e.endsWith('@innovaschools.edu.pe') || e.endsWith('@profesores.innovaschools.edu.pe')) return 'profesor';
+  return null;
+}
+
+/* show profFields or studentFields when email changes */
+el('regEmail').addEventListener('blur', ()=>{
+  const v = el('regEmail').value.trim().toLowerCase();
+  const r = roleByEmail(v);
+  if(r === 'profesor'){ show(el('profFields')); hide(el('studentFields')); el('regMsg').innerText='Registro como profesor detectado por el correo.'; }
+  else { show(el('studentFields')); hide(el('profFields')); el('regMsg').innerText='Registro como estudiante.'; }
+});
+
+/* Registration */
+el('btnRegister').addEventListener('click', ()=>{
+  const name = el('regName').value.trim();
+  const email = el('regEmail').value.trim().toLowerCase();
+  const pass = el('regPass').value;
+  const year = Number(el('regYear').value);
+  const r = roleByEmail(email);
+  if(!name || !email || !pass || !year){ el('regMsg').innerText = 'Completa los campos obligatorios'; el('regMsg').classList.remove('bad'); return; }
+  if(pass.length < 6){ el('regMsg').innerText = 'La contraseña debe tener al menos 6 caracteres'; return; }
+  if(!r){ el('regMsg').innerText = 'Usa un correo institucional válido (alumnos o profesores)'; return; }
+
+  const users = load(K_USERS) || [];
+  if(users.find(u=>u.email === email)){ el('regMsg').innerText = 'Ya existe una cuenta con ese correo'; return; }
+
+  if(r === 'estudiante'){
+    // only allow grades 9-11
+    const grade = el('regGrade').value;
+    const section = el('regSection').value;
+    const courses = Array.from(el('regCourses').selectedOptions).map(o=>o.value).slice(0,3);
+    if(!grade || !section){ el('regMsg').innerText = 'Selecciona grado y sección (9-11 y A-D)'; return; }
+    if(!['9','10','11'].includes(grade)){ el('regMsg').innerText = 'Solo se permiten grados 9, 10 y 11 para registrar estudiantes'; return; }
+    const user = { id:'u_'+Date.now(), name, email, password:pass, role:'estudiante', year, grade, section, courses, createdAt:Date.now() };
+    users.push(user); save(K_USERS, users);
+    el('regMsg').style.color='green'; el('regMsg').innerText = 'Cuenta creada. Ahora inicia sesión.';
+    setTimeout(()=>{ hide(el('viewRegister')); show(el('viewLogin')); el('regMsg').innerText=''; }, 900);
+  } else {
+    // professor
+    const tutorGrade = el('profTutorGrade').value || '';
+    const tutorSection = el('profTutorSection').value || '';
+    const user = { id:'u_'+Date.now(), name, email, password:pass, role:'profesor', year, tutorGrade: tutorGrade || '', tutorSection: tutorSection || '', createdAt:Date.now() };
+    users.push(user); save(K_USERS, users);
+    el('regMsg').style.color='green'; el('regMsg').innerText = 'Cuenta de profesor creada. Inicia sesión.';
+    setTimeout(()=>{ hide(el('viewRegister')); show(el('viewLogin')); el('regMsg').innerText=''; }, 900);
+  }
+});
+
+/* Login */
+el('btnLogin').addEventListener('click', ()=>{
+  const email = el('loginEmail').value.trim().toLowerCase();
+  const pass = el('loginPass').value;
+  const users = load(K_USERS) || [];
+  const u = users.find(x=>x.email === email && x.password === pass);
+  if(!u){ el('loginMsg').innerText = 'Correo o contraseña incorrectos'; return; }
+  const session = { id:u.id, name:u.name, email:u.email, role:u.role, grade:u.grade || '', section:u.section || '', tutorGrade:u.tutorGrade || '', tutorSection:u.tutorSection || '' };
+  save(K_SESSION, session); enterApp(session);
+});
+
+/* restore session */
+const existing = load(K_SESSION);
+if(existing) enterApp(existing);
+
+/* logout */
+el('btnLogout')?.addEventListener('click', ()=>{ doLogout(); });
+function doLogout(){ localStorage.removeItem(K_SESSION); hide(el('appArea')); show(el('viewLogin')); el('hdrRight').innerText=''; }
+
+/* enter app */
+function enterApp(sess){
+  hide(el('viewLogin')); hide(el('viewRegister')); show(el('appArea'));
+  el('hdrRight').innerText = sess.name + ' · ' + sess.role + (sess.role==='estudiante' ? ` · ${sess.grade}${sess.section ? ('-'+sess.section):''}` : '');
+  // avatar initial
+  el('topAvatar').innerText = (sess.name||sess.email).split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase();
+  // populate post grade select (only 9-11 for students; professors can choose)
+  const postGrade = el('postGrade'); postGrade.innerHTML = '<option value="">Grado (opcional)</option>';
+  ['9','10','11'].forEach(g=>{
+    const o = document.createElement('option'); o.value = g; o.innerText = g; if(sess.role==='estudiante' && sess.grade===g) o.selected = true;
+    postGrade.appendChild(o);
+  });
+  // populate post section
+  const postSection = el('postSection'); postSection.innerHTML = '<option value="">Sección (opcional)</option>';
+  ['A','B','C','D'].forEach(s=>{ const o=document.createElement('option'); o.value=s; o.innerText=s; if(sess.role==='estudiante' && sess.section===s) o.selected=true; postSection.appendChild(o); });
+
+  // show/hide denuncia form/list
+  if(sess.role === 'profesor'){ hide(el('denForm')); show(el('denList')); renderAssignedDenuncias(); } else { show(el('denForm')); hide(el('denList')); }
+  // default section
+  showSection('foro');
+  renderFeed();
+  renderDebates();
+}
+
+/* show section */
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=> s.classList.add('hidden'));
+  const elSec = document.getElementById('section-'+id);
+  if(elSec) elSec.classList.remove('hidden');
+  sidebar.classList.remove('open'); mainContainer.style.transform='translateX(0)';
+  if(id==='foro') renderFeed();
+  if(id==='debates') renderDebates();
+  if(id==='denuncias') { const sess = load(K_SESSION); if(sess && sess.role==='profesor') renderAssignedDenuncias(); }
+  if(id==='perfil') renderProfile();
+}
+
+/* -------------------------
+   POSTS / REPLIES
+   ------------------------- */
+el('btnCreatePost').addEventListener('click', ()=>{
+  const sess = load(K_SESSION); if(!sess){ alert('Inicia sesión'); return; }
+  // only allow students 9-11 OR any professor
+  if(sess.role === 'estudiante' && !['9','10','11'].includes(String(sess.grade))){ alert('Solo estudiantes 9º-11º pueden publicar en el foro.'); return; }
+  const title = el('postTitle').value.trim(); const content = el('postContent').value.trim();
+  const grade = el('postGrade').value || sess.grade || ''; const section = el('postSection').value || sess.section || '';
+  if(!title || !content){ alert('Agrega título y contenido'); return; }
+  const posts = load(K_POSTS) || [];
+  posts.unshift({
+    id:'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    title:censor(title), content:censor(content),
+    authorId:sess.id, authorName:sess.name, authorEmail:sess.email, grade, section,
+    createdAt:Date.now(), replies:[]
+  });
+  save(K_POSTS, posts);
+  el('postTitle').value=''; el('postContent').value='';
+  renderFeed();
+});
+
+function renderFeed(){
+  const posts = load(K_POSTS) || [];
+  const feed = el('feedList'); feed.innerHTML = '';
+  if(posts.length === 0){ feed.innerHTML = '<div class="card small-muted">No hay publicaciones.</div>'; return; }
+  const sess = load(K_SESSION);
+  posts.forEach(post=>{
+    const w = document.createElement('div'); w.className='post card';
+    const ts = new Date(post.createdAt).toLocaleString();
+    w.innerHTML = `<div class="meta"><div class="avatar">${(post.authorName||'U').split(' ').map(s=>s[0]).slice(0,2).join('').toUpperCase()}</div>
+                   <div style="flex:1"><div class="author">${escape(post.authorName)} · <span class="small-muted">${post.grade?post.grade+'·':''} ${post.section?post.section:''}</span></div>
+                   <div class="ts">${ts}</div></div></div>
+                   <div class="post-title">${escape(post.title)}</div>
+                   <div class="post-body" style="margin-top:8px">${escape(post.content)}</div>`;
+    // actions
+    const actions = document.createElement('div'); actions.className='post-actions';
+    // reply toggle
+    const replyBtn = document.createElement('button'); replyBtn.className='btn ghost'; replyBtn.innerText='Responder';
+    replyBtn.onclick = ()=> {
+      const rb = w.querySelector('.replyBox'); rb.style.display = rb.style.display === 'none' ? 'block' : 'none';
+    };
+    actions.appendChild(replyBtn);
+    // report (students)
+    if(sess && sess.role === 'estudiante' && sess.email !== post.authorEmail){
+      const rep = document.createElement('button'); rep.className='btn ghost'; rep.innerText='Denunciar';
+      rep.onclick = ()=> openDenouncePost(post.id);
+      actions.appendChild(rep);
+    }
+    // professor delete
+    if(sess && sess.role === 'profesor'){
+      const del = document.createElement('button'); del.className='btn ghost'; del.innerText='Eliminar';
+      del.onclick = ()=> { if(!confirm('Eliminar publicación?')) return; let ps = load(K_POSTS)||[]; ps = ps.filter(x=>x.id!==post.id); save(K_POSTS,ps); renderFeed(); };
+      actions.appendChild(del);
+    }
+    w.appendChild(actions);
+    // replies
+    const rb = document.createElement('div'); rb.className='replyBox'; rb.style.display='block';
+    if(post.replies && post.replies.length){
+      post.replies.forEach(r=>{
+        const rv = document.createElement('div'); rv.className='reply';
+        rv.innerHTML = `<strong>${escape(r.authorName)}</strong> · <span class="small-muted">${new Date(r.createdAt).toLocaleString()}</span>
+                        <div style="margin-top:6px">${escape(r.text)}</div>`;
+        if(sess && sess.role === 'profesor'){
+          const delc = document.createElement('button'); delc.className='btn ghost'; delc.style.marginTop='6px'; delc.innerText='Eliminar comentario';
+          delc.onclick = ()=> { if(!confirm('Eliminar comentario?')) return; let ps=load(K_POSTS)||[]; const idx=ps.findIndex(p=>p.id===post.id); if(idx===-1) return; ps[idx].replies = ps[idx].replies.filter(rr=> rr.id !== r.id); save(K_POSTS, ps); renderFeed(); };
+          rv.appendChild(delc);
+        }
+        rb.appendChild(rv);
+      });
+    }
+    // reply input for logged users
+    if(sess){
+      const input = document.createElement('input'); input.placeholder='Escribe una respuesta...';
+      const send = document.createElement('button'); send.className='btn primary'; send.innerText='Enviar';
+      send.onclick = ()=> {
+        const txt = input.value.trim(); if(!txt) return;
+        const posts = load(K_POSTS)||[]; const ix = posts.findIndex(p=>p.id===post.id); if(ix===-1) return;
+        posts[ix].replies.push({ id:'r_'+Date.now(), authorId:sess.id, authorName:sess.name, text:censor(txt), createdAt:Date.now() });
+        save(K_POSTS, posts); renderFeed();
+      };
+      const box = document.createElement('div'); box.style.display='flex'; box.style.gap='8px'; box.style.marginTop='8px';
+      box.appendChild(input); box.appendChild(send); rb.appendChild(box);
+    }
+    w.appendChild(rb);
+    feed.appendChild(w);
+  });
+}
+
+/* -------------------------
+   Debates: simple threads with replies
+   ------------------------- */
+el('btnCreateDebate').addEventListener('click', ()=>{
+  const sess = load(K_SESSION); if(!sess){ alert('Inicia sesión'); return; }
+  if(sess.role === 'estudiante' && !['9','10','11'].includes(String(sess.grade))){ alert('Solo estudiantes 9º-11º y profesores pueden crear debates'); return; }
+  const title = el('debateTitle').value.trim(); const body = el('debateBody').value.trim();
+  if(!title || !body) return alert('Agrega título y descripción');
+  const all = load(K_DEBATES) || [];
+  all.unshift({ id:'d_'+Date.now(), title:censor(title), body:censor(body), authorName:sess.name, createdAt:Date.now(), replies:[] });
+  save(K_DEBATES, all); el('debateTitle').value=''; el('debateBody').value=''; renderDebates();
+});
+
+function renderDebates(){
+  const list = el('debateList'); list.innerHTML = '';
+  const all = load(K_DEBATES) || [];
+  if(all.length === 0){ list.innerHTML = '<div class="small-muted card">No hay debates.</div>'; return; }
+  const sess = load(K_SESSION);
+  all.forEach(topic=>{
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<strong>${escape(topic.title)}</strong> <div class="small-muted">${new Date(topic.createdAt).toLocaleString()}</div>
+                   <div style="margin-top:8px">${escape(topic.body)}</div>`;
+    // replies
+    if(topic.replies && topic.replies.length){
+      topic.replies.forEach(r=>{
+        const rv = document.createElement('div'); rv.className='reply';
+        rv.innerHTML = `<strong>${escape(r.authorName)}</strong> · <span class="small-muted">${new Date(r.createdAt).toLocaleString()}</span><div style="margin-top:6px">${escape(r.text)}</div>`;
+        if(sess && sess.role === 'profesor'){
+          const del = document.createElement('button'); del.className='btn ghost'; del.style.marginTop='6px'; del.innerText='Eliminar respuesta';
+          del.onclick = ()=> { if(!confirm('Eliminar respuesta?')) return; let all=load(K_DEBATES)||[]; const i=all.findIndex(t=>t.id===topic.id); if(i===-1) return; all[i].replies = all[i].replies.filter(rr=> rr.id !== r.id); save(K_DEBATES, all); renderDebates(); };
+          rv.appendChild(del);
+        }
+        c.appendChild(rv);
+      });
+    }
+    if(sess){
+      const input = document.createElement('input'); input.placeholder='Responder al debate...';
+      const btn = document.createElement('button'); btn.className='btn primary'; btn.innerText='Responder';
+      btn.onclick = ()=> {
+        const v = input.value.trim(); if(!v) return;
+        const all = load(K_DEBATES) || []; const idx = all.findIndex(x=>x.id===topic.id); if(idx===-1) return;
+        all[idx].replies.push({ id:'dr_'+Date.now(), authorName:sess.name, text:censor(v), createdAt:Date.now() });
+        save(K_DEBATES, all); renderDebates();
+      };
+      const box = document.createElement('div'); box.style.display='flex'; box.style.gap='8px'; box.style.marginTop='8px';
+      box.appendChild(input); box.appendChild(btn); c.appendChild(box);
+    }
+    list.appendChild(c);
+  });
+}
+
+/* -------------------------
+   Denuncias => assigned to professor tutor (if exist)
+   ------------------------- */
+el('btnSubmitDen').addEventListener('click', ()=> {
+  const sess = load(K_SESSION); if(!sess){ alert('Inicia sesión'); return; }
+  const target = el('denTarget').value.trim(); const type = el('denType').value; const detail = el('denDetail').value.trim();
+  if(!detail){ alert('Describe lo ocurrido'); return; }
+  // find tutor professor for student's grade+section (if student) OR if reporter professor, they can file too (assigned to themselves)
+  const users = load(K_USERS) || [];
+  let assignedTo = null;
+  if(sess.role === 'estudiante'){
+    const grade = sess.grade; const section = sess.section;
+    assignedTo = users.find(u => u.role === 'profesor' && u.tutorGrade === String(grade) && u.tutorSection === String(section));
+  } else if(sess.role === 'profesor'){
+    assignedTo = users.find(u=> u.role === 'profesor' && u.email === sess.email);
+  }
+  const den = load(K_DENUNCIAS) || [];
+  const newd = { id:'d_'+Date.now(), reporterName:sess.name, reporterEmail:sess.email, target, type, detail:censor(detail), createdAt:Date.now(), assignedTo: assignedTo?assignedTo.email:null, resolved:false };
+  den.unshift(newd); save(K_DENUNCIAS, den);
+  // add to professor inbox (simulate "send to tutor")
+  if(assignedTo){
+    const inboxKey = 'inbox_'+assignedTo.email;
+    const inbox = load(inboxKey) || [];
+    inbox.unshift(newd);
+    save(inboxKey, inbox);
+  }
+  alert('Denuncia enviada. Será revisada por el tutor asignado (si existe).');
+  el('denTarget').value=''; el('denDetail').value='';
+  renderAssignedDenuncias();
+});
+
+/* render assigned denuncias for logged professor */
+function renderAssignedDenuncias(){
+  const sess = load(K_SESSION); if(!sess || sess.role !== 'profesor'){ return; }
+  const inboxKey = 'inbox_'+sess.email;
+  const inbox = load(inboxKey) || [];
+  const container = el('denAssigned'); container.innerHTML = '';
+  if(inbox.length === 0){ container.innerHTML = '<div class="small-muted">No tienes denuncias asignadas.</div>'; return; }
+  inbox.forEach(d=>{
+    const c = document.createElement('div'); c.className='card';
+    c.innerHTML = `<div><strong>${escape(d.reporterName)}</strong> denunció a <strong>${escape(d.target||'—')}</strong> · <span class="small-muted">${new Date(d.createdAt).toLocaleString()}</span></div>
+                   <div style="margin-top:8px">${escape(d.detail)}</div>
+                   <div class="small-muted" style="margin-top:8px">Tipo: ${escape(d.type)}</div>`;
+    const btnRes = document.createElement('button'); btnRes.className='btn primary'; btnRes.style.marginRight='8px'; btnRes.innerText = d.resolved ? 'Revisada' : 'Marcar revisada';
+    btnRes.onclick = ()=>{
+      const inbox = load(inboxKey) || []; const i = inbox.findIndex(x=>x.id===d.id); if(i===-1) return;
+      inbox[i].resolved = true; save(inboxKey, inbox); renderAssignedDenuncias();
+    };
+    const btnDel = document.createElement('button'); btnDel.className='btn ghost'; btnDel.innerText = 'Eliminar';
+    btnDel.onclick = ()=>{
+      if(!confirm('Eliminar denuncia?')) return;
+      let inbox = load(inboxKey) || []; inbox = inbox.filter(x=>x.id !== d.id); save(inboxKey, inbox); renderAssignedDenuncias();
+    };
+    c.appendChild(btnRes); c.appendChild(btnDel);
+    el('denAssigned').appendChild(c);
+  });
+}
+
+/* render profile */
+function renderProfile(){
+  const sess = load(K_SESSION); if(!sess) return;
+  el('profName').innerText = sess.name; el('profEmail').innerText = sess.email;
+  el('profYear').innerText = sess.year || '—'; el('profGrade').innerText = sess.grade || (sess.tutorGrade || '—'); el('profSection').innerText = sess.section || (sess.tutorSection || '—');
+  const ul = el('profCourses'); ul.innerHTML=''; (sess.courses||[]).forEach(c=>{ const li=document.createElement('li'); li.innerText=c; ul.appendChild(li); });
+}
+
+/* open denounce from post (quick) */
+function openDenouncePost(postId){
+  const sess = load(K_SESSION); if(!sess) return alert('Inicia sesión');
+  const reason = prompt('Motivo de la denuncia (opcional):','Publicación inapropiada');
+  if(reason===null) return;
+  const posts = load(K_POSTS) || []; const p = posts.find(x=>x.id===postId); if(!p) return;
+  el('denTarget').value = p.authorName || '';
+  el('denType').value = 'foro';
+  el('denDetail').value = `Denuncia sobre post: "${p.title}". Motivo: ${reason}`;
+  // auto-submit
+  el('btnSubmitDen').click();
+}
+
+/* small escape */
+function escape(s=''){ return String(s||'').replace(/[&<>"'`=\/]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','`':'&#x60;','=':'&#x3D;'}[ch])); }
+
+/* seed demo users (once) */
+(function seed(){
+  const users = load(K_USERS) || [];
+  if(users.length === 0){
+    users.push({ id:'u_demo_st', name:'Alumno Demo', email:'demo@alumnos.innovaschools.edu.pe', password:'123456', role:'estudiante', year:2007, grade:'11', section:'A', courses:['Matemáticas'], createdAt:Date.now() });
+    users.push({ id:'u_demo_pf', name:'Profe Demo', email:'profe@innovaschools.edu.pe', password:'123456', role:'profesor', year:1980, tutorGrade:'11', tutorSection:'A', createdAt:Date.now() });
+    save(K_USERS, users);
+  }
+})();
+
+/* boot: if there's session, enterApp */
+(function boot(){
+  const sess = load(K_SESSION);
+  if(sess) enterApp(sess);
+  else { show(el('viewLogin')); hide(el('viewRegister')); hide(el('appArea')); }
+})();
+</script>
+</body>
+</html> 
